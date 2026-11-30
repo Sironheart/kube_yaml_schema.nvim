@@ -221,7 +221,10 @@ end
 ---@param bufnr integer
 ---@return boolean
 function M.is_available(bufnr)
-  return state.opts.context_completion and vim.api.nvim_buf_is_valid(bufnr) and util.is_yaml_filetype(bufnr)
+  return state.opts.context_completion
+    and vim.api.nvim_buf_is_valid(bufnr)
+    and util.is_yaml_filetype(bufnr)
+    and not util.is_common_non_kubernetes_file(bufnr)
 end
 
 ---@param bufnr integer

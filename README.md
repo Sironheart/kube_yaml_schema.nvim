@@ -20,6 +20,7 @@ I plan on maintaining it to be deprecation free with the latest stable release.
 ## Features
 
 - Automatic schema application for YAML buffers.
+- No `kubectl` lookups for common non-Kubernetes YAML (CI configs under `.github/`, `.gitlab/`, `.forgejo/`, `.gitlab-ci.yml`, compose files, tool configs).
 - Optional debounced refresh when top-level `kind` or `apiVersion` fields appear or change.
 - Context-aware `kind` and `apiVersion` completions from `kubectl api-resources`.
 - Multi-document YAML support (`---`) with composed per-document rules.

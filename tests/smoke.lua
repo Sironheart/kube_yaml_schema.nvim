@@ -5,6 +5,7 @@ local constants = require("kube_yaml_schema.constants")
 local parser = require("kube_yaml_schema.parser")
 local plugin = require("kube_yaml_schema")
 local state = require("kube_yaml_schema.state")
+local util = require("kube_yaml_schema.util")
 
 ---@param message string
 ---@return nil
@@ -272,6 +273,44 @@ local function run_config_tests()
   package.preload.schemastore = original_preload
 end
 
+---@param name string
+---@return integer
+local function named_yaml_buffer(name)
+  local bufnr = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_name(bufnr, name)
+  vim.bo[bufnr].filetype = "yaml"
+  return bufnr
+end
+
+---@return nil
+local function run_common_file_tests()
+  local skipped = {
+    "/repo/.gitlab-ci.yml",
+    "/repo/.gitlab/ci/build.yaml",
+    "/repo/.github/workflows/ci.yml",
+    "/repo/.github/dependabot.yml",
+    "/repo/.forgejo/workflows/release.yaml",
+    "/repo/action.yml",
+    "/repo/docker-compose.override.yml",
+    "/repo/compose.yaml",
+    "/repo/.pre-commit-config.yaml",
+    "/repo/pnpm-lock.yaml",
+    "/repo/Taskfile.yml",
+  }
+
+  for _, name in ipairs(skipped) do
+    local bufnr = named_yaml_buffer(name)
+    assert_true(util.is_common_non_kubernetes_file(bufnr), name .. " should be treated as a common non-Kubernetes file")
+    assert_true(not completion.is_available(bufnr), name .. " should not offer kubectl completions")
+  end
+
+  for _, name in ipairs({ "/repo/deploy/app.yaml", "/repo/github/deployment.yml", "/repo/compose-operator.yaml" }) do
+    local bufnr = named_yaml_buffer(name)
+    assert_true(not util.is_common_non_kubernetes_file(bufnr), name .. " should be treated as a Kubernetes candidate")
+    assert_true(completion.is_available(bufnr), name .. " should offer kubectl completions")
+  end
+end
+
 ---@return nil
 local function run_command_completion_tests()
   plugin.setup({ auto_refresh = false })
@@ -293,4 +332,5 @@ run_parser_tests()
 run_completion_tests()
 run_options_tests()
 run_config_tests()
+run_common_file_tests()
 run_command_completion_tests()

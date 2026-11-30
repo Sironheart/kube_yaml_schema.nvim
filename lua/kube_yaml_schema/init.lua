@@ -112,6 +112,13 @@ local function refresh_buffer(bufnr, opts)
     return
   end
 
+  if util.is_common_non_kubernetes_file(bufnr) then
+    if opts.notify then
+      util.notify(vim.log.levels.INFO, "Common non-Kubernetes YAML file, skipping kubectl lookups")
+    end
+    return
+  end
+
   state.field_refresh_signatures[bufnr] = parser.kubernetes_field_signature(bufnr)
   completion.setup_buffer(bufnr)
 

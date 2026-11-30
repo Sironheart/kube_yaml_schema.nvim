@@ -22,6 +22,49 @@ M.core_api_groups = {
   ["storage.k8s.io"] = true,
 }
 
+---@type string[]
+M.non_kubernetes_dirs = {
+  ".circleci",
+  ".forgejo",
+  ".gitea",
+  ".github",
+  ".gitlab",
+  ".woodpecker",
+}
+
+-- Keyed by lowercase basename up to the first dot after any leading dot, without `.yml`/`.yaml`,
+-- so `docker-compose.override.yml` matches `docker-compose`.
+---@type table<string, true>
+M.non_kubernetes_files = {
+  [".clang-format"] = true,
+  [".drone"] = true,
+  [".gitlab-ci"] = true,
+  [".gitpod"] = true,
+  [".golangci"] = true,
+  [".goreleaser"] = true,
+  [".markdownlint"] = true,
+  [".mega-linter"] = true,
+  [".pre-commit-config"] = true,
+  [".pre-commit-hooks"] = true,
+  [".readthedocs"] = true,
+  [".sops"] = true,
+  [".travis"] = true,
+  [".woodpecker"] = true,
+  [".yamllint"] = true,
+  [".yarnrc"] = true,
+  ["action"] = true,
+  ["azure-pipelines"] = true,
+  ["bitbucket-pipelines"] = true,
+  ["codecov"] = true,
+  ["compose"] = true,
+  ["docker-compose"] = true,
+  ["lefthook"] = true,
+  ["mkdocs"] = true,
+  ["pnpm-lock"] = true,
+  ["pnpm-workspace"] = true,
+  ["taskfile"] = true,
+}
+
 ---@type KubeYamlSchemaNormalizedOptions
 M.defaults = {
   kubectl_bin = "kubectl",
