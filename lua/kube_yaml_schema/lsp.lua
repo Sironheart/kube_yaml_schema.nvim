@@ -1,4 +1,5 @@
 local state = require("kube_yaml_schema.state")
+local uri_from_buf = vim.uri and vim.uri.from_buf or vim.uri_from_bufnr
 
 local M = {}
 
@@ -32,7 +33,7 @@ local function merge_schema_overrides(client, client_state)
 
   for bufnr, override in pairs(client_state.overrides) do
     if vim.api.nvim_buf_is_valid(bufnr) and override and override.uri then
-      merged[override.uri] = vim.uri_from_bufnr(bufnr)
+      merged[override.uri] = uri_from_buf(bufnr)
     else
       client_state.overrides[bufnr] = nil
     end
